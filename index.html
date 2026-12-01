@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صيدليات | Saydaliyat AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060b16;
+      --surface: rgba(15, 23, 42, 0.88);
+      --card: rgba(23, 35, 60, 0.94);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #10b981;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.16), transparent 38%),
+        radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.15), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .app-wrap { max-width: 1240px; margin: 0 auto; padding: 16px 14px; }
+
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: linear-gradient(125deg, rgba(16,185,129,0.16), rgba(6,182,212,0.12), var(--surface));
+      border: 1px solid var(--border); border-radius: 22px; padding: 16px 20px; margin-bottom: 14px;
+    }
+    .brand-title { margin: 0; font-size: 1.5rem; font-weight: 800; }
+    .brand-sub { margin: 2px 0 0; color: var(--muted); font-size: 0.86rem; }
+    .role-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    }
+    .pill.active { background: linear-gradient(135deg, var(--teal), var(--cyan)); color: #031b16; border-color: transparent; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .panel h3 { margin: 0 0 12px; font-size: 1.05rem; font-weight: 800; }
+
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; }
+    input, select, textarea {
+      width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.88rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--teal); }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 800;
+      font-size: 0.86rem; cursor: pointer; transition: 0.15s;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--teal), var(--cyan)); color: #031a15; width: 100%; margin-top: 10px; }
+    .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-warn { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 9px; }
+
+    .med-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 10px;
+    }
+    .med-top { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+    .med-name { font-weight: 800; font-size: 1rem; }
+    .med-ing { color: var(--muted); font-size: 0.8rem; }
+    .tag {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+      background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3);
+    }
+    .tag.out { background: rgba(239,68,68,0.15); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+    .tag.alt { background: rgba(59,130,246,0.15); color: #93c5fd; border-color: rgba(59,130,246,0.35); }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 0.82rem; color: var(--muted); }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    .forecast-item {
+      padding: 9px 12px; border-radius: 11px; margin-bottom: 8px; font-size: 0.83rem;
+      background: rgba(245,158,11,0.12); border-right: 3px solid var(--amber); color: #fde68a;
+    }
+    .forecast-item.out { background: rgba(239,68,68,0.14); border-right-color: var(--red); color: #fecaca; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+    th, td { padding: 9px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { color: var(--muted); }
+
+    .toast {
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #5eead4; border: 1px solid rgba(94,234,212,0.4);
+      padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+      z-index: 99; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(9, 15, 29, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 6px; z-index: 50;
+    }
+    .nav-item {
+      background: none; border: none; color: var(--muted); font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-item.active { color: #34d399; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="header">
+      <div>
+        <h1 class="brand-title">💊 صيدليات — Saydaliyat AI</h1>
+        <p class="brand-sub" id="activeAccountLabel">الحساب النشط: جنى قطب (مستخدم)</p>
+      </div>
+      <div class="role-switch">
+        <button class="pill active" id="modeUserBtn" onclick="switchMode('user')">👤 أنا مستخدم عادي</button>
+        <button class="pill" id="modePharmBtn" onclick="switchMode('pharmacy')">🏥 أنا صيدلية</button>
+      </div>
+    </div>
+
+    <!-- شاشة المستخدم العادي -->
+    <div id="view-user">
+      <div class="grid-2">
+        <div class="panel">
+          <h3>🔎 ابحث عن دواء أو مادة فعالة</h3>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="searchQuery" placeholder="مثال: Panadol أو Paracetamol أو Augmentin" oninput="runSearch()" />
+            <select id="sortSelect" style="max-width:150px;" onchange="runSearch()">
+              <option value="smart">ترتيب ذكي</option>
+              <option value="distance">الأقرب</option>
+              <option value="price">الأقل سعراً</option>
+            </select>
+          </div>
+          <div id="searchResults" style="margin-top:12px;"></div>
+
+          <div id="alternativesBox" class="hidden" style="margin-top:14px;">
+            <h3>🔄 بدائل بنفس المادة الفعالة</h3>
+            <div id="alternativesList"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h3>🛒 سلة الطلبات (توصيل أو استلام)</h3>
+            <div id="cartItems" style="font-size:0.86rem; color:var(--muted);">السلة فارغة — أضف أدوية من نتائج البحث.</div>
+            <label>طريقة الاستلام</label>
+            <select id="deliveryType">
+              <option value="delivery">توصيل للمنزل</option>
+              <option value="pickup">استلام من الصيدلية</option>
+            </select>
+            <button class="btn btn-primary" onclick="submitOrder()">تأكيد الطلب الآن</button>
+          </div>
+
+          <div class="panel">
+            <h3>📄 رفع روشتة وتحليلها بالـ AI</h3>
+            <input type="file" id="rxFile" accept="image/*,.pdf" />
+            <label>اكتب أسماء الأدوية أو ملاحظات الطبيب (اختياري/مساعد)</label>
+            <textarea id="rxNotes" placeholder="مثال: قرص مسكن بعد الأكل ومضاد حيوي..."></textarea>
+            <label>Gemini API Key (اختياري)</label>
+            <input type="password" id="geminiKey" placeholder="اتركه فارغاً للتشغيل المحلي الفوري" />
+            <button class="btn btn-primary" onclick="analyzePrescription()">✨ تحليل الروشتة وإرسالها</button>
+            <div id="rxResult" class="med-card hidden" style="margin-top:10px; white-space:pre-line; font-size:0.84rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>📋 طلباتي وتنبيهات توفر الأدوية</h3>
+        <div class="grid-2">
+          <div>
+            <strong>سجل الطلبات</strong>
+            <table>
+              <thead><tr><th>#</th><th>الصيدلية</th><th>النوع</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+              <tbody id="userOrdersBody"></tbody>
+            </table>
+          </div>
+          <div>
+            <strong>تنبيهات "نبهني لما يتوفر"</strong>
+            <table>
+              <thead><tr><th>الدواء</th><th>المادة الفعالة</th><th>الحالة</th></tr></thead>
+              <tbody id="userAlertsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- شاشة الصيدلية -->
+    <div id="view-pharmacy" class="hidden">
+      <div class="grid-2">
+        <div class="panel">
+          <h3>🏥 اختيار أو تسجيل صيدلية</h3>
+          <label>اختر صيدلية مسجلة وأكد ملكيتها</label>
+          <select id="pharmacySelect" onchange="selectPharmacy(this.value)"></select>
+
+          <hr style="border-color:var(--border); margin:14px 0;" />
+          <strong>أو سجل صيدلية جديدة:</strong>
+          <label>اسم الصيدلية</label>
+          <input type="text" id="phName" placeholder="مثال: صيدلية الرحمة" />
+          <label>السجل التجاري</label>
+          <input type="text" id="phReg" placeholder="مثال: CR-55410" />
+          <label>العنوان بالتفصيل</label>
+          <input type="text" id="phAddress" placeholder="الفيوم - شارع..." />
+          <div class="grid-2" style="gap:8px;">
+            <div><label>رقم التليفون</label><input type="text" id="phPhone" placeholder="010..." /></div>
+            <div><label>اسم المستخدم</label><input type="text" id="phUser" placeholder="rahma_ph" /></div>
+          </div>
+          <label><input type="checkbox" id="phDelivery" checked style="width:auto;" /> متاح توصيل للمنازل</label>
+          <button class="btn btn-primary" onclick="registerPharmacy()">تسجيل الصيدلية</button>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h3>🔫 محاكي الباركود / نقطة البيع (POS) — خصم فوري</h3>
+            <p style="font-size:0.82rem; color:var(--muted); margin:0 0 8px;">أي بيع هنا يخصم أوتوماتيك من المخزون الظاهر للمستخدمين.</p>
+            <div class="grid-2" style="gap:8px;">
+              <div><label>كود الباركود أو اسم الدواء</label><input type="text" id="posQuery" placeholder="مثال: 6223001110011 أو Panadol" /></div>
+              <div><label>الكمية المباعة</label><input type="number" id="posQty" value="1" min="1" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="runPosSale()">إتمام عملية بيع وخصم من المخزون</button>
+          </div>
+
+          <div class="panel">
+            <h3>➕ إضافة / تحديث صنف في المخزون</h3>
+            <div class="grid-2" style="gap:8px;">
+              <div><label>اسم الدواء</label><input type="text" id="medName" placeholder="مثال: Brufen 600mg" /></div>
+              <div><label>المادة الفعالة</label><input type="text" id="medIng" placeholder="Ibuprofen" /></div>
+            </div>
+            <div class="grid-2" style="gap:8px;">
+              <div><label>الكمية</label><input type="number" id="medQty" value="20" min="0" /></div>
+              <div><label>السعر (جنيه)</label><input type="number" id="medPrice" value="65" min="0" /></div>
+            </div>
+            <div class="grid-2" style="gap:8px;">
+              <div><label>الباركود</label><input type="text" id="medBarcode" placeholder="6223009990011" /></div>
+              <div><label>صلاحية متبقية (أيام)</label><input type="number" id="medExpiry" value="180" min="1" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveMedicine()">حفظ الصنف في المخزون</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>🤖 تنبؤات ذكية بالنواقص والصلاحية</h3>
+        <div id="forecastsBox"></div>
+      </div>
+
+      <div class="panel">
+        <h3>📦 مخزون الصيدلية الحالي</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>الدواء</th><th>المادة الفعالة</th><th>الباركود</th><th>الكمية</th><th>السعر</th><th>الصلاحية</th></tr></thead>
+            <tbody id="phMedBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>📥 الطلبات والروشتات الواردة للصيدلية</h3>
+        <table>
+          <thead><tr><th>#</th><th>العميل</th><th>النوع</th><th>الإجمالي</th><th>الحالة</th><th>تحديث</th></tr></thead>
+          <tbody id="phOrdersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- تبويب الحسابات -->
+    <div id="view-account" class="panel hidden">
+      <h3>👤 إدارة حساب المستخدم العادي</h3>
+      <label>الاسم بالكامل</label>
+      <input type="text" id="accName" value="جنى قطب" />
+      <label>رقم الموبايل</label>
+      <input type="text" id="accPhone" value="01000000001" />
+      <label>المنطقة / المحافظة</label>
+      <input type="text" id="accArea" value="الفيوم - وسط المدينة" />
+      <button class="btn btn-primary" onclick="saveUserAccount()">حفظ / تبديل حساب المستخدم</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="showTab('home')"><span>🏠</span><span>الرئيسية</span></button>
+    <button class="nav-item" id="nav-pharm" onclick="showTab('pharm')"><span>🏥</span><span>إدارة الصيدلية</span></button>
+    <button class="nav-item" id="nav-acc" onclick="showTab('acc')"><span>👤</span><span>الحساب</span></button>
+  </div>
+
+  <script>
+    let currentUser = { id: 1, name: "جنى قطب", phone: "01000000001", area: "الفيوم", lat: 29.3084, lng: 30.8428 };
+    let currentPharmacyId = 1;
+    let cart = [];
+
+    function notify(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function showTab(tab) {
+      ["nav-home", "nav-pharm", "nav-acc"].forEach(id => document.getElementById(id).classList.remove("active"));
+      document.getElementById("view-user").classList.add("hidden");
+      document.getElementById("view-pharmacy").classList.add("hidden");
+      document.getElementById("view-account").classList.add("hidden");
+
+      if (tab === "home") {
+        document.getElementById("nav-home").classList.add("active");
+        document.getElementById("view-user").classList.remove("hidden");
+        runSearch();
+        loadOrdersAndAlerts();
+      } else if (tab === "pharm") {
+        document.getElementById("nav-pharm").classList.add("active");
+        document.getElementById("view-pharmacy").classList.remove("hidden");
+        loadPharmacyDashboard();
+      } else {
+        document.getElementById("nav-acc").classList.add("active");
+        document.getElementById("view-account").classList.remove("hidden");
+      }
+    }
+
+    function switchMode(mode) {
+      document.getElementById("modeUserBtn").classList.toggle("active", mode === "user");
+      document.getElementById("modePharmBtn").classList.toggle("active", mode === "pharmacy");
+      showTab(mode === "user" ? "home" : "pharm");
+    }
+
+    async function bootstrap() {
+      const res = await fetch("/api/bootstrap");
+      const data = await res.json();
+      if (data.users && data.users.length) {
+        currentUser = data.users[0];
+        document.getElementById("activeAccountLabel").textContent = `الحساب النشط: ${currentUser.name} (${currentUser.area})`;
+      }
+      const sel = document.getElementById("pharmacySelect");
+      sel.innerHTML = (data.pharmacies || []).map(p =>
+        `<option value="${p.id}">${p.name} — ${p.address} (سجل: ${p.commercial_reg})</option>`
+      ).join("");
+      if (data.pharmacies && data.pharmacies.length) {
+        currentPharmacyId = data.pharmacies[0].id;
+      }
+      await runSearch();
+      await loadOrdersAndAlerts();
+    }
+
+    function renderMedCard(item, isAlt = false) {
+      const available = item.quantity > 0;
+      const badgeClass = isAlt ? "tag alt" : (available ? "tag" : "tag out");
+      const badgeText = available ? `متوفر (${item.quantity})` : "نفد المخزون";
+      const safeName = item.name.replace(/'/g, "\\'");
+      const safeIng = item.active_ingredient.replace(/'/g, "\\'");
+
+      return `
+        <div class="med-card">
+          <div class="med-top">
+            <div>
+              <div class="med-name">${item.name}</div>
+              <div class="med-ing">المادة الفعالة: ${item.active_ingredient} • ${item.pharmacy_name} (${item.address})</div>
+            </div>
+            <span class="${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="meta-row">
+            <span>📍 ${item.distance_km} كم (~${item.eta_min} د)</span>
+            <span>💰 ${item.price} ج.م</span>
+            <span>⭐ ${item.rating}</span>
+            <span>${item.delivery_available ? `🚚 توصيل (${item.delivery_fee} ج.م)` : "🏪 استلام فقط"}</span>
+          </div>
+          <div class="card-actions">
+            ${available ? `<button class="btn btn-ghost btn-sm" onclick="addToCart(${item.id}, ${item.pharmacy_id}, '${safeName}', '${item.pharmacy_name.replace(/'/g, "\\'")}', ${item.price})">+ أضف للسلة</button>` : ""}
+            <button class="btn btn-warn btn-sm" onclick="createStockAlert('${safeName}', '${safeIng}')">🔔 نبهني لما يتوفر</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function runSearch() {
+      const q = encodeURIComponent(document.getElementById("searchQuery").value || "");
+      const sort = encodeURIComponent(document.getElementById("sortSelect").value || "smart");
+      const res = await fetch(`/api/search?q=${q}&lat=${currentUser.lat}&lng=${currentUser.lng}&sort=${sort}`);
+      const data = await res.json();
+
+      const box = document.getElementById("searchResults");
+      box.innerHTML = (data.results || []).length
+        ? data.results.map(r => renderMedCard(r, false)).join("")
+        : `<div class="med-card">لا توجد نتائج مطابقة حالياً.</div>`;
+
+      const altBox = document.getElementById("alternativesBox");
+      const altList = document.getElementById("alternativesList");
+      if (data.alternatives && data.alternatives.length) {
+        altBox.classList.remove("hidden");
+        altList.innerHTML = data.alternatives.map(r => renderMedCard(r, true)).join("");
+      } else {
+        altBox.classList.add("hidden");
+      }
+    }
+
+    function addToCart(medId, pharmacyId, medName, pharmacyName, price) {
+      if (cart.length && cart[0].pharmacy_id !== pharmacyId) {
+        notify("تم بدء سلة جديدة للصيدلية المختارة لتوحيد الطلب.");
+        cart = [];
+      }
+      const existing = cart.find(x => x.medicine_id === medId);
+      if (existing) existing.qty += 1;
+      else cart.push({ medicine_id: medId, pharmacy_id: pharmacyId, name: medName, pharmacy_name: pharmacyName, price, qty: 1 });
+      renderCart();
+      notify(`تمت إضافة ${medName} إلى السلة`);
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      if (!cart.length) {
+        box.innerHTML = "السلة فارغة — أضف أدوية من نتائج البحث.";
+        return;
+      }
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      box.innerHTML = cart.map((i, idx) =>
+        `<div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span>${i.name} (${i.pharmacy_name}) × ${i.qty}</span>
+          <span>${i.price * i.qty} ج.م <button class="btn btn-ghost btn-sm" onclick="removeCartItem(${idx})">✕</button></span>
+        </div>`
+      ).join("") + `<div style="font-weight:800; color:#34d399; margin-top:6px;">مجموع الأصناف: ${total} ج.م</div>`;
+    }
+
+    function removeCartItem(idx) {
+      cart.splice(idx, 1);
+      renderCart();
+    }
+
+    async function submitOrder() {
+      if (!cart.length) return notify("أضف دواءً واحداً على الأقل أولاً.");
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: currentUser.id,
+          customer_name: currentUser.name,
+          pharmacy_id: cart[0].pharmacy_id,
+          delivery_type: document.getElementById("deliveryType").value,
+          items: cart
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        cart = [];
+        renderCart();
+        await runSearch();
+        await loadOrdersAndAlerts();
+        notify(`تم إرسال الطلب #${data.order_id} بنجاح!`);
+      } else {
+        notify(data.error || "تعذر إرسال الطلب");
+      }
+    }
+
+    async function createStockAlert(medName, activeIng) {
+      const res = await fetch("/api/alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: currentUser.id,
+          customer_name: currentUser.name,
+          medicine_name: medName,
+          active_ingredient: activeIng
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        await loadOrdersAndAlerts();
+        notify(`تم تفعيل التنبيه لـ ${medName}`);
+      }
+    }
+
+    async function analyzePrescription() {
+      const fileInput = document.getElementById("rxFile");
+      const fileName = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : "";
+      const notes = document.getElementById("rxNotes").value;
+      const apiKey = document.getElementById("geminiKey").value;
+
+      const res = await fetch("/api/ai/prescription", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_id: currentUser.id,
+          customer_name: currentUser.name,
+          file_name: fileName,
+          notes,
+          api_key: apiKey
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        const box = document.getElementById("rxResult");
+        box.classList.remove("hidden");
+        box.textContent = `[${data.engine}]\n` + data.summary;
+        notify("تم تحليل الروشتة وحفظها");
+      } else {
+        notify(data.error || "حدث خطأ");
+      }
+    }
+
+    async function loadOrdersAndAlerts() {
+      const res = await fetch("/api/orders");
+      const data = await res.json();
+      document.getElementById("userOrdersBody").innerHTML = (data.orders || []).map(o =>
+        `<tr><td>#${o.id}</td><td>${o.pharmacy_name}</td><td>${o.delivery_type}</td><td>${o.total_price} ج.م</td><td>${o.status}</td></tr>`
+      ).join("") || `<tr><td colspan="5">لا توجد طلبات بعد.</td></tr>`;
+
+      document.getElementById("userAlertsBody").innerHTML = (data.alerts || []).map(a =>
+        `<tr><td>${a.medicine_name}</td><td>${a.active_ingredient || "-"}</td><td>${a.status}</td></tr>`
+      ).join("") || `<tr><td colspan="3">لا توجد تنبيهات نشطة.</td></tr>`;
+    }
+
+    async function selectPharmacy(id) {
+      currentPharmacyId = Number(id);
+      await loadPharmacyDashboard();
+    }
+
+    async function registerPharmacy() {
+      const res = await fetch("/api/pharmacies/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: document.getElementById("phName").value,
+          commercial_reg: document.getElementById("phReg").value,
+          address: document.getElementById("phAddress").value,
+          phone: document.getElementById("phPhone").value,
+          username: document.getElementById("phUser").value,
+          delivery_available: document.getElementById("phDelivery").checked
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        notify(`تم تسجيل ${data.pharmacy.name}`);
+        await bootstrap();
+        currentPharmacyId = data.pharmacy.id;
+        document.getElementById("pharmacySelect").value = String(currentPharmacyId);
+        await loadPharmacyDashboard();
+      } else {
+        notify(data.error || "تعذر التسجيل");
+      }
+    }
+
+    async function saveMedicine() {
+      const res = await fetch("/api/medicines/upsert", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pharmacy_id: currentPharmacyId,
+          name: document.getElementById("medName").value,
+          active_ingredient: document.getElementById("medIng").value,
+          barcode: document.getElementById("medBarcode").value,
+          quantity: document.getElementById("medQty").value,
+          price: document.getElementById("medPrice").value,
+          expiry_days: document.getElementById("medExpiry").value
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        notify("تم تحديث المخزون بنجاح");
+        await loadPharmacyDashboard();
+      } else {
+        notify(data.error || "تعذر الحفظ");
+      }
+    }
+
+    async function runPosSale() {
+      const res = await fetch("/api/pos/sale", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pharmacy_id: currentPharmacyId,
+          query: document.getElementById("posQuery").value,
+          sold_qty: document.getElementById("posQty").value
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        notify(`تم بيع ${data.sold_qty} من ${data.medicine_name} — المتبقي: ${data.remaining_qty}`);
+        await loadPharmacyDashboard();
+      } else {
+        notify(data.error || "تعذر إتمام البيع");
+      }
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      await fetch(`/api/orders/${orderId}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      notify(`تم تحديث حالة الطلب #${orderId}`);
+      await loadPharmacyDashboard();
+    }
+
+    async function loadPharmacyDashboard() {
+      const res = await fetch(`/api/pharmacy/${currentPharmacyId}/inventory`);
+      const data = await res.json();
+      if (!data.ok) return;
+
+      document.getElementById("forecastsBox").innerHTML = (data.forecasts || []).length
+        ? data.forecasts.map(f => `<div class="forecast-item ${f.type === 'out' ? 'out' : ''}">${f.msg}</div>`).join("")
+        : `<div class="med-card">المخزون مستقر ولا توجد تحذيرات عاجلة حالياً.</div>`;
+
+      document.getElementById("phMedBody").innerHTML = (data.medicines || []).map(m =>
+        `<tr><td>${m.name}</td><td>${m.active_ingredient}</td><td>${m.barcode || "-"}</td><td>${m.quantity}</td><td>${m.price} ج.م</td><td>${m.expiry_days} يوم</td></tr>`
+      ).join("");
+
+      document.getElementById("phOrdersBody").innerHTML = (data.orders || []).map(o =>
+        `<tr>
+          <td>#${o.id}</td>
+          <td>${o.customer_name}</td>
+          <td>${o.delivery_type}</td>
+          <td>${o.total_price} ج.م</td>
+          <td>${o.status}</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" onclick="updateOrderStatus(${o.id}, 'جاهز للتوصيل/الاستلام')">جاهز</button>
+            <button class="btn btn-ghost btn-sm" onclick="updateOrderStatus(${o.id}, 'تم التسليم')">تم</button>
+          </td>
+        </tr>`
+      ).join("") || `<tr><td colspan="6">لا توجد طلبات واردة لهذه الصيدلية.</td></tr>`;
+    }
+
+    async function saveUserAccount() {
+      const res = await fetch("/api/users/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: document.getElementById("accName").value,
+          phone: document.getElementById("accPhone").value,
+          area: document.getElementById("accArea").value
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        currentUser = data.user;
+        document.getElementById("activeAccountLabel").textContent = `الحساب النشط: ${currentUser.name} (${currentUser.area})`;
+        notify("تم تفعيل حساب المستخدم");
+        showTab("home");
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
